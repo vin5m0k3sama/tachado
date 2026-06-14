@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>TACHADO — Censura tus PDF 100% en local</title>
+<meta name="description" content="Extensión de Chrome que censura DNI, IBAN, teléfonos y más en tus PDF eliminando el texto de verdad. Todo en tu equipo: tus archivos no se suben jamás. Gratis, con detección automática Pro por 14,99 € (pago único)." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,600;9..144,700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --paper:#f5efe3;--paper-2:#ece2cd;--card:#fcf9f1;--ink:#1a1612;--ink-70:rgba(26,22,18,.7);
+    --ink-55:rgba(26,22,18,.55);--line:#d8ccb4;--red:#c03a21;--ochre:#c88a06;--ok:#3e6b2f;
+    --serif:"Fraunces",Georgia,serif;--sans:"Archivo",system-ui,sans-serif;--mono:"IBM Plex Mono",monospace;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{font-family:var(--sans);color:var(--ink);
+    background:radial-gradient(1100px 520px at 80% -12%,rgba(192,58,33,.07),transparent 60%),var(--paper);
+    line-height:1.6;-webkit-font-smoothing:antialiased}
+  a{color:var(--red)}
+  .wrap{max-width:1000px;margin:0 auto;padding:0 24px}
+
+  header{display:flex;align-items:center;justify-content:space-between;padding:20px 0;border-bottom:2px solid var(--ink)}
+  .wordmark{font-family:var(--serif);font-weight:700;font-size:24px;letter-spacing:.01em}
+  .wm-bar{position:relative;display:inline-block}
+  .wm-bar::after{content:"";position:absolute;inset:8% -3% 4% -3%;background:var(--ink)}
+  .wm-dot{color:var(--red)}
+  .tag{font-family:var(--mono);font-size:10px;text-transform:uppercase;letter-spacing:.18em;color:var(--ink-55)}
+
+  .hero{padding:80px 0 56px;text-align:center}
+  .kick{font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.22em;color:var(--red);margin-bottom:20px}
+  h1{font-family:var(--serif);font-weight:600;font-size:clamp(44px,7vw,76px);line-height:1.02;letter-spacing:-.02em;margin:0}
+  .barword{display:inline-block;background:var(--ink);color:var(--paper);padding:0 .14em .06em;transform:rotate(-1.5deg);border-radius:2px}
+  .lead{max-width:60ch;margin:24px auto 0;font-size:18px;color:var(--ink-70)}
+  .lead strong{color:var(--ink)}
+  .cta{display:flex;gap:14px;justify-content:center;align-items:center;flex-wrap:wrap;margin-top:34px}
+  .btn{font-weight:600;font-size:16px;text-decoration:none;padding:14px 26px;border-radius:3px;border:1px solid var(--ink);transition:transform .12s}
+  .btn.primary{background:var(--ink);color:var(--paper);box-shadow:0 2px 0 rgba(26,22,18,.35)}
+  .btn.primary:hover{transform:translateY(-1px)}
+  .btn.ghost{background:transparent;color:var(--ink)}
+  .cta-note{font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.12em;color:var(--ink-55);width:100%}
+
+  .alert{background:var(--card);border:1px solid var(--ink);border-left:5px solid var(--red);padding:22px 26px;margin:24px 0;border-radius:2px}
+  .alert h2{font-family:var(--serif);margin:0 0 8px;font-size:22px}
+  .alert p{margin:0;color:var(--ink-70)}
+
+  section{padding:48px 0}
+  .h2{font-family:var(--serif);font-weight:600;font-size:30px;text-align:center;margin:0 0 8px}
+  .sub{text-align:center;color:var(--ink-55);font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.16em;margin-bottom:36px}
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  .feat{background:var(--card);border:1px solid var(--line);border-radius:3px;padding:22px}
+  .feat .bar{width:26px;height:11px;background:var(--ink);margin-bottom:14px}
+  .feat h3{margin:0 0 6px;font-size:17px}
+  .feat p{margin:0;font-size:14px;color:var(--ink-70)}
+
+  .pricing{display:grid;grid-template-columns:1fr 1fr;gap:18px;max-width:760px;margin:0 auto}
+  .plan{background:var(--card);border:1px solid var(--ink);border-radius:3px;padding:28px}
+  .plan.pro{box-shadow:0 0 0 4px var(--card),0 0 0 5px var(--ink)}
+  .plan .name{font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.14em;color:var(--red)}
+  .plan .price{font-family:var(--serif);font-weight:700;font-size:40px;margin:6px 0 2px}
+  .plan .price small{font-size:14px;font-family:var(--mono);color:var(--ink-55)}
+  .plan ul{margin:16px 0 0;padding:0;list-style:none}
+  .plan li{display:flex;gap:9px;font-size:14px;color:var(--ink-70);margin:8px 0}
+  .plan li::before{content:"";flex:none;width:11px;height:6px;margin-top:6px;background:var(--ink)}
+
+  footer{border-top:1px solid var(--line);padding:30px 0 50px;text-align:center;
+    font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.12em;color:var(--ink-55)}
+  footer a{color:var(--ink-55)}
+
+  @media(max-width:760px){.grid{grid-template-columns:1fr}.pricing{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="wordmark">TACH<span class="wm-bar">ADO</span><span class="wm-dot">.</span></div>
+      <div class="tag">Censura PDF · 100% local</div>
+    </header>
+
+    <div class="hero">
+      <p class="kick">Protección de datos · RGPD</p>
+      <h1>Lo <span class="barword">tachado</span>,<br/>tachado se queda.</h1>
+      <p class="lead">Censura DNI, IBAN, teléfonos y más en tus PDF <strong>eliminando el texto de verdad</strong>. A diferencia de las webs que suben tu documento a un servidor, aquí todo se procesa <strong>dentro de tu navegador</strong>. Cero subidas. Cero rastro.</p>
+      <div class="cta">
+        <a class="btn primary" href="https://chromewebstore.google.com/detail/fnffjneckkepdkmnfnanindkhcaecaoe">Conseguir en Chrome</a>
+        <a class="btn ghost" href="privacy-policy.html">Política de privacidad</a>
+        <span class="cta-note">Gratis · Detección automática Pro: 14,99 € pago único</span>
+      </div>
+    </div>
+
+    <div class="alert">
+      <h2>⚠️ El problema de las herramientas "gratis"</h2>
+      <p>La mayoría dibujan un rectángulo negro <em>encima</em> del texto… pero el texto sigue debajo y se recupera copiando y pegando. Así se han filtrado contratos, nóminas e informes. TACHADO no: rasteriza la zona y <strong>elimina</strong> el contenido. Lo que tachas, desaparece.</p>
+    </div>
+
+    <section>
+      <h2 class="h2">Qué hace</h2>
+      <p class="sub">Censura real · privacidad real</p>
+      <div class="grid">
+        <div class="feat"><div class="bar"></div><h3>Borrado irreversible</h3><p>El texto bajo la zona negra se elimina: no se puede copiar, ni buscar, ni recuperar.</p></div>
+        <div class="feat"><div class="bar"></div><h3>100% en tu equipo</h3><p>Tus PDF nunca se suben a internet. Sin servidores, sin cuentas, sin analítica. Ni las tipografías se cargan de fuera.</p></div>
+        <div class="feat"><div class="bar"></div><h3>Detección automática <span style="color:var(--ochre)">(Pro)</span></h3><p>Encuentra DNI/NIE/CIF, IBAN, teléfonos, emails, tarjetas y nº de Seguridad Social en un clic, con validación oficial.</p></div>
+        <div class="feat"><div class="bar"></div><h3>Tú decides</h3><p>La detección propone; tú revisas y eliges qué se tacha antes de descargar. Sin sorpresas.</p></div>
+        <div class="feat"><div class="bar"></div><h3>Cualquier PDF</h3><p>Funciona con cualquier documento, sin instalar nada más y sin registro.</p></div>
+        <div class="feat"><div class="bar"></div><h3>En tu idioma</h3><p>Disponible en español, inglés, portugués, francés, alemán e italiano.</p></div>
+      </div>
+    </section>
+
+    <section>
+      <h2 class="h2">Precio</h2>
+      <p class="sub">Honesto y sin suscripciones</p>
+      <div class="pricing">
+        <div class="plan">
+          <div class="name">Gratis</div>
+          <div class="price">0 €</div>
+          <ul>
+            <li>Marcar zonas a mano y censurar</li>
+            <li>Borrado real e irreversible</li>
+            <li>Descarga del PDF censurado</li>
+            <li>100% local, sin límites</li>
+          </ul>
+        </div>
+        <div class="plan pro">
+          <div class="name">Pro</div>
+          <div class="price">14,99 € <small>· pago único</small></div>
+          <ul>
+            <li>Todo lo de Gratis</li>
+            <li>Detección automática de datos sensibles</li>
+            <li>Validación oficial (letra del DNI, mod-97 del IBAN, Luhn…)</li>
+            <li>Tuyo para siempre, en todos tus navegadores</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2 class="h2">Para quien maneja datos sensibles</h2>
+      <p class="sub">Gestorías · abogados · RRHH · sanidad · administración</p>
+      <p class="lead">Comparte documentos sin exponer datos personales y cumple con el RGPD/LOPD, sin que ningún archivo salga de tu ordenador.</p>
+    </section>
+
+    <footer>
+      TACHADO · Censura PDF 100% local<br/>
+      <a href="privacy-policy.html">Política de privacidad</a> · <a href="https://chromewebstore.google.com/detail/fnffjneckkepdkmnfnanindkhcaecaoe">Chrome Web Store</a>
+    </footer>
+  </div>
+</body>
+</html>
